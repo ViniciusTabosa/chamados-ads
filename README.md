@@ -46,3 +46,30 @@
   O navegador retornará o seguinte JSON:
 
   !["Retorno da requisição e devtools"](/img/image.png)
+
+  ## Endpoints
+  - Rota inicial para verificar se a API está funcionando.
+  ```
+  /
+  ```
+
+  - Rota para envio e recebimento de dados através de GET e POST.
+  ```
+  /chamados
+  ```
+
+  - Rota para busca de chamados cadastrados através de um ID do tipo inteiro
+  ```
+  /camados/[ID]
+  ```
+
+  Exemplo de chamado cadastrado:
+  ```
+  {
+    "titulo": "Smartphone sem bateria",
+    "descricao": "Trocar a bateria do smartphone",
+    "solicitante": "Maria",
+    "prioridade": "Medio"
+  }
+  ```
+  ID e Status do chamado são atribuídos automaticamente.
