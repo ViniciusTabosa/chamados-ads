@@ -14,7 +14,7 @@
   **1. Clone o repositório:**
   ```bash
   git clone https://github.com/ViniciusTabosa/chamados-ads.git
-  cd chamdos-ads
+  cd chamados-ads
   ```
   **2. Crie e ative um ambiente virtual (recomendado)**
   
@@ -60,7 +60,7 @@
 
   - Rota para busca de chamados cadastrados através de um ID do tipo inteiro
   ```
-  /camados/[ID]
+  /chamados/[ID]
   ```
 
   Exemplo de chamado cadastrado:
