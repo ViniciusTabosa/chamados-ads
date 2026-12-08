@@ -46,6 +46,9 @@
   O navegador retornará o seguinte JSON:
 
   !["Retorno da requisição e devtools"](/img/image.png)
+  
+  **6. Documentação Flasgger:** http://localhost:5000/apidocs/
+
 
   ## Endpoints
   - Rota inicial para verificar se a API está funcionando.
@@ -58,7 +61,7 @@
   /chamados
   ```
 
-  - Rota para busca de chamados cadastrados através de um ID do tipo inteiro
+  - Rota para busca de chamados cadastrados através de um ID do tipo inteiro.
   ```
   /chamados/[ID]
   ```
@@ -72,4 +75,14 @@
     "prioridade": "Medio"
   }
   ```
+  
+  - Rota para editar um chamado cadastrado de acordo com um ID do tipo inteiro.
+  ```
+  /chamados/[ID]
+  ```
+  - Rota para excluir um chamado cadastrado de acordo com um ID do tipo inteiro.
+  ```
+  /chamados/[ID]
+  ```
+
   ID e Status do chamado são atribuídos automaticamente.
