@@ -11,6 +11,11 @@
 
 
   ## Instalação e execução
+
+  ### Requisitos
+  - Python 3.12.3 ou superior.
+  - Git 2.56.1 ou superior.
+  
   **1. Clone o repositório:**
   ```bash
   git clone https://github.com/ViniciusTabosa/chamados-ads.git
@@ -38,6 +43,7 @@
   
   **4. Execução**
   ```bash
+  uv run flask --app app init-db
   uv run flask run
   ```
 
