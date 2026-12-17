@@ -1,7 +1,16 @@
-from flask import Flask, request
+from flask import Flask, request, jsonify
 from flasgger import Swagger
+from pathlib import Path
+from db import init_app, get_db
+import sqlite3
 
 app = Flask(__name__)
+
+Path(app.instance_path).mkdir(parents=True, exist_ok=True)
+app.config['DATABASE'] = str(Path(app.instance_path) / 'chamados.sqlite')
+
+init_app(app)
+
 swagger = Swagger(app, template={
   "swagger": "2.0",
   "info": {
@@ -11,11 +20,15 @@ swagger = Swagger(app, template={
   }
 })
 
-"""
-Variáveis para armazenamento (provisório) em memória
-"""
-chamados = []
-proximo = 1
+def validar_dados(dados, campos):
+  if not isinstance(dados, dict):
+    return "Envie um objeto JSON"
+  for campo in campos:
+    valor = dados.get(campo)
+    if not isinstance(valor, str) or not valor.strip():
+      return f'O campo {campo} deve ser preenchido.'
+  return None
+  
 
 @app.get('/')
 def inicio():
@@ -61,19 +74,23 @@ def create_chamados():
         description: JSON do chamado criado        
     """
 
-  global chamados
-  global proximo
-  
-  chamado = request.get_json()
+  dados = request.get_json()
 
-  chamado['id'] = proximo
-  chamado['status'] = 'aberto'
+  erro = validar_dados(dados, ('titulo', 'descricao', 'solicitante', 'prioridade',))
 
-  proximo += 1
+  if erro:
+    return {'mensagem': erro}, 400
 
-  chamados.append(chamado)
-  
-  return chamado, 201
+  db = get_db()
+  with db:
+    cursor = db.execute('INSERT INTO chamados (titulo, descricao, solicitante, prioridade) VALUES (?, ?, ?, ?)', (dados['titulo'].strip(), dados['descricao'].strip(), dados['solicitante'].strip(), dados['prioridade'].strip()))
+
+    chamado = db.execute('SELECT * FROM chamados WHERE id = ?', (cursor.lastrowid,)).fetchone()
+
+  return {
+    'mensagem': 'Chamado criado',
+    'chamado': dict(chamado)
+  }, 201
 
 @app.get('/chamados')
 def get_chamados():
@@ -84,8 +101,18 @@ def get_chamados():
         200:
           description: JSON com uma lista de chamados cadastrados       
       """
+
+  db = get_db()
+  try:
+    cursor = db.cursor()
+    chamados = cursor.execute('SELECT * FROM chamados').fetchall()
+    return jsonify([dict(row) for row in chamados]), 200
   
-  return chamados
+  except sqlite3.Error:
+    return jsonify({'mensagem': 'Nenhum chamado encontrado'}), 404
+  
+  finally:
+    db.close()
 
 @app.get('/chamados/<int:id_chamado>')
 def get_chamado_by_id(id_chamado):
@@ -104,14 +131,22 @@ def get_chamado_by_id(id_chamado):
         404:
           description: Chamado nao encontrado 
   """
-  
-  for chamado in chamados:
-    if chamado['id'] == id_chamado:
-      return chamado
-  return {
-    "mensagem": "Chamado nao encontrado"
-  }, 404
 
+  db = get_db()
+  try:
+    cursor = db.cursor()
+    chamado = cursor.execute('SELECT * FROM chamados WHERE id = ?', (id_chamado,)).fetchone()
+    if chamado:
+      return jsonify(dict(chamado)), 200
+    return {
+      'mensagem': 'Chamado nao encontrado'
+    }, 404 
+  except sqlite3.Error:
+    return jsonify({'erro': 'Chamado nao encontrado'}), 404
+  
+  finally:
+    db.close()
+  
 @app.put('/chamados/<int:id_chamado>')
 def update_chamado(id_chamado):
   """Editar chamado
@@ -151,17 +186,36 @@ def update_chamado(id_chamado):
         404:
           description: Chamado nao encontrado
       """
-  for indice, chamado in enumerate(chamados):
-    if chamado['id'] == id_chamado:
-      dados = request.get_json()
-      dados['id'] = id_chamado
 
-      chamados[indice] = dados
-      return chamados[indice], 200
+  dados = request.get_json()
+  
+  erro = validar_dados(dados, ('titulo', 'descricao', 'solicitante', 'prioridade', 'status'))
 
-  return {
+  if erro:
+    print()
+    return {'mensagem': erro}, 400
+
+  db = get_db()
+
+  try:
+    db.execute(
+      'UPDATE chamados SET titulo = ?, descricao = ?, solicitante = ?, prioridade = ?, status = ? WHERE id = ?',
+        (dados['titulo'].strip(), dados['descricao'].strip(), dados['solicitante'].strip(), dados['prioridade'].strip(), dados['status'].strip(), id_chamado)
+    )
+
+    db.commit()
+
+    chamado = db.execute('SELECT * FROM chamados WHERE id = ?', (id_chamado,)).fetchone()
+
+    return dict(chamado), 200
+  
+  except:
+    return {
       "mensagem": "Chamado nao encontrado"
-  }, 404  
+    }, 404 
+
+  finally:
+    db.close()
 
 @app.delete('/chamados/<int:id_chamado>')
 def delete_chamado(id_chamado):
@@ -180,11 +234,22 @@ def delete_chamado(id_chamado):
         404:
           description: Chamado nao encontrado
   """
-  for indice, chamado in enumerate(chamados):
-    if chamado['id'] == id_chamado:
-      chamados.pop(indice)
 
-      return {}, 204
-  return {
+  db = get_db()
+
+  try:
+    cursor = db.execute(
+      'DELETE FROM chamados WHERE id = ?',
+      (id_chamado,)
+    )
+    db.commit()
+
+    if cursor.rowcount == 0:
+      return {
         "mensagem": "Chamado nao encontrado"
-    }, 404 
+      }, 404 
+    
+    return '', 204
+
+  finally:
+    db.close()

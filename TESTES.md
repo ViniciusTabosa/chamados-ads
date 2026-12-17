@@ -1,5 +1,6 @@
 # Testes manuais do CRUD
 
+## Entrega 03
 **Passo 1: Listar ser registros**
 - Operação executada.
 
@@ -221,3 +222,113 @@
 
   Código 204 para Sucesso.
   Código 404 para Falha.
+
+
+## Entrega 04
+**Cadastro de um chamado**
+- Operação executada.
+
+  Executar rota POST /chamados com o seguinte JSON:
+  ```
+  {
+    "descricao": "Impressora com o display quebrado",
+    "prioridade": "alta",
+    "solicitante": "José",
+    "status": "aberto",
+    "titulo": "Impressora sem tela"
+  }
+  ```
+
+- Resultado esperado.
+
+  Código 201 e o chamado cadastrado no banco de dados
+
+- Status e resultado observados.
+
+  Código 201.
+  O chamado foi cadastrado com o id 7, retornou a mensagem "Chamado criado" e foi cadastrado corretamente no banco de dados.
+
+- Indicação de sucesso ou falha.
+
+  Código 201 para sucesso.
+
+**Atualização do chamado**
+- Operação executada.
+
+  Executar rota PUT /chamados/7 com o seguinte JSON:
+  ```
+  {
+    "descricao": "Impressora com o display quebrado e sem botão",
+    "prioridade": "alta",
+    "solicitante": "José Silva",
+    "status": "fechado",
+    "titulo": "Impressora sem tela"
+  }
+  ```
+
+- Resultado esperado.
+
+  Código 200 e o registro no banco de dados atualizado.
+
+- Status e resultado observados.
+
+  Código 200.
+  A API retornou o chamado que foi atualizado e no banco, o registro foi atualizado.
+
+- Indicação de sucesso ou falha.
+
+  Código 200 para sucesso.
+  Código 404 para falha.
+
+**Exclusão do chamado**
+- Operação executada.
+
+  Executar rota DELETE /chamados/7
+
+- Resultado esperado.
+
+  Código 204 e o registro no banco de dados sumir.
+
+- Status e resultado observados.
+
+  Código 204 e o registro no banco de dados foi excluído.
+
+- Indicação de sucesso ou falha.
+
+  Código 204 para sucesso.
+  Código 404 para falha.
+
+**Integridade dos demais chamados**
+- Operação executada.
+
+  Executar rota GET /chamados
+
+- Resultado esperado.
+
+  Código 200 e o os registros que estavam no banco antes do cadastro do chamado de id 7.
+
+- Status e resultado observados.
+
+  Código 200 e o chamado que estava cadastrado antes do chamado de id 7.
+
+- Indicação de sucesso ou falha.
+
+  Código 200 para sucesso.
+
+**Teste de consulta**
+- Operação executada.
+
+  Executar rota GET /chamados/6.
+
+- Resultado esperado.
+
+  Código 200 e com o chamado de id 6 retornado.
+
+- Status e resultado observados.
+
+  Código 200 e foi retornado o chamado de id 6.
+
+- Indicação de sucesso ou falha.
+
+  Código 200 para sucesso.
+  Código 404 para falha.
